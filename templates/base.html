@@ -59,10 +59,10 @@
     </main>
 
     <footer class="bg-navy text-slate-300">
-      <div class="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-8 text-sm sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
+      <div class="mx-auto flex max-w-7xl flex-col items-center gap-4 px-4 py-8 text-center text-sm sm:px-6 md:flex-row md:items-center md:justify-between md:text-left lg:px-8">
         <a href="{{ url_for('index') }}" class="text-lg font-extrabold text-white">Flight<span class="text-orange">-Smart</span></a>
-        <p>&copy; 2026 Flight-Smart. Asisten perjalanan dan analitik harga tiket.</p>
-        <div class="flex gap-4"><a href="{{ url_for('dashboard') }}" class="hover:text-orange">Analitik</a><a href="{{ url_for('chat') }}" class="hover:text-orange">Bantuan</a></div>
+        <p>&copy; 2026 Flight-Smart. Data penerbangan domestik India, harga dalam INR.</p>
+        <div class="flex flex-wrap justify-center gap-4"><a href="{{ url_for('index') }}" class="hover:text-orange">Beranda</a><a href="{{ url_for('chat') }}" class="hover:text-orange">Flight-Bot</a></div>
       </div>
     </footer>
 

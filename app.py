@@ -79,6 +79,58 @@ def dashboard_data():
     return jsonify(result)
 
 
+@app.route("/api/simulate", methods=["POST"])
+def simulate():
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict):
+        return jsonify({"error": "Body request wajib berupa JSON yang valid."}), 400
+
+    required_fields = ["asal", "tujuan", "airline", "kelas", "stops", "days_left"]
+    missing_fields = [
+        field for field in required_fields
+        if field not in payload
+        or payload[field] is None
+        or (isinstance(payload[field], str) and not payload[field].strip())
+    ]
+    if missing_fields:
+        return jsonify({
+            "error": f"Field wajib diisi: {', '.join(missing_fields)}."
+        }), 400
+
+    days_left = payload["days_left"]
+    if isinstance(days_left, bool) or not isinstance(days_left, int) or not 1 <= days_left <= 49:
+        return jsonify({
+            "error": "days_left harus berupa bilangan bulat antara 1 sampai 49."
+        }), 400
+
+    if payload["asal"] == payload["tujuan"]:
+        return jsonify({"error": "Kota asal dan tujuan tidak boleh sama."}), 400
+
+    dataset_fields = {
+        "asal": "source_city",
+        "tujuan": "destination_city",
+        "airline": "airline",
+        "kelas": "class",
+        "stops": "stops",
+    }
+    for request_field, dataset_field in dataset_fields.items():
+        value = payload[request_field]
+        if not isinstance(value, str) or value not in set(dm.data[dataset_field].dropna()):
+            return jsonify({
+                "error": f"Nilai {request_field} '{value}' tidak ditemukan di dataset."
+            }), 400
+
+    result = dm.simulate_safe_booking(
+        payload["asal"],
+        payload["tujuan"],
+        payload["airline"],
+        payload["kelas"],
+        payload["stops"],
+        days_left,
+    )
+    return jsonify(result)
+
+
 @app.route("/chat")
 def chat():
     return "Chat Flight-Smart"

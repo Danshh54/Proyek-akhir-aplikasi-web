@@ -164,10 +164,25 @@ class FlightDataManager:
         benchmark_rows = benchmark_source[benchmark_source["days_left"] == 25]
         safe_rows = benchmark_source[benchmark_source["days_left"].between(15, 35)]
         benchmark = self._mean(benchmark_rows if not benchmark_rows.empty else safe_rows)
+
+        comparison_row = row.copy()
+        comparison_row["days_left"] = 25
+        comparison_price = float(self.model.predict(pd.DataFrame([comparison_row]))[0])
+        if 1 <= days_left <= 3:
+            zone = "dadakan"
+        elif days_left <= 14:
+            zone = "menengah"
+        else:
+            zone = "aman"
+
         return {
             "prediksi_harga": round(predicted, 2),
             "benchmark_h25": round(benchmark, 2),
             "selisih_penghematan": round(benchmark - predicted, 2),
             "persentase_penghematan": self._savings(benchmark, predicted),
+            "harga_pilihan": round(predicted, 2),
+            "harga_pembanding": round(comparison_price, 2),
+            "selisih": round(predicted - comparison_price, 2),
+            "zona": zone,
             "days_left": int(days_left),
         }
