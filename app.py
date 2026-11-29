@@ -1,14 +1,27 @@
-from flask import Flask, jsonify, render_template, request
+import os
+from uuid import uuid4
+
+from flask import Flask, jsonify, render_template, request, session
 import pandas as pd
 
+from core.chatbot_engine import ChatbotEngine
 from core.database import init_db
+from core.database import clear_history, get_history, save_message
 from core.data_manager import FlightDataManager
 
 
 app = Flask(__name__)
+app.secret_key = os.environ.get("SECRET_KEY", "dev-secret-change-me")
 init_db()
 dm = FlightDataManager("data/Clean_Dataset.csv")
 data_manager = dm
+chatbot_engine = ChatbotEngine(dm)
+
+
+def get_session_id():
+    if "session_id" not in session:
+        session["session_id"] = str(uuid4())
+    return session["session_id"]
 
 
 @app.route("/")
@@ -137,7 +150,54 @@ def simulate():
 
 @app.route("/chat")
 def chat():
-    return "Chat Flight-Smart"
+    get_session_id()
+    return render_template("chat.html")
+
+
+@app.route("/api/chat", methods=["POST"])
+def chat_api():
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict):
+        return jsonify({"error": "Body request wajib berupa JSON yang valid."}), 400
+
+    message = payload.get("message")
+    if message is None:
+        return jsonify({"error": "Pesan wajib diisi."}), 400
+    if not isinstance(message, str):
+        return jsonify({"error": "Pesan harus berupa teks."}), 400
+
+    message = message.strip()
+    if not message:
+        return jsonify({"error": "Pesan tidak boleh kosong."}), 400
+    if len(message) > 300:
+        return jsonify({"error": "Pesan maksimal 300 karakter."}), 400
+
+    session_id = get_session_id()
+    save_message(session_id, "user", message)
+    result = chatbot_engine.respond(message)
+    save_message(
+        session_id,
+        "bot",
+        result["reply"],
+        result["method_used"],
+        result["score"],
+    )
+    return jsonify({
+        "reply": result["reply"],
+        "method_used": result["method_used"],
+        "score": result["score"],
+    })
+
+
+@app.route("/api/chat/history", methods=["GET"])
+def chat_history():
+    return jsonify(get_history(get_session_id()))
+
+
+@app.route("/api/chat/history", methods=["DELETE"])
+def delete_chat_history():
+    clear_history(get_session_id())
+    return jsonify({"ok": True})
 
 
 if __name__ == "__main__":
