@@ -2,6 +2,10 @@ function formatAmount(value) {
   return `INR ${Math.round(Number(value)).toLocaleString("id-ID")}`;
 }
 
+if (typeof Chart !== "undefined") {
+  Chart.defaults.font.family = "Figtree, sans-serif";
+}
+
 let priceChart;
 let airlineChart;
 let departureChart;
@@ -27,7 +31,7 @@ const bestWindowPlugin = {
     const center = (scales.x.getPixelForValue(range.start) + scales.x.getPixelForValue(range.end)) / 2;
     ctx.save();
     ctx.fillStyle = "#15803d";
-    ctx.font = "600 11px Poppins, sans-serif";
+     ctx.font = "600 11px Figtree, sans-serif";
     ctx.textAlign = "center";
     ctx.fillText("Waktu terbaik beli", center, chartArea.top + 14);
     ctx.restore();
@@ -131,6 +135,28 @@ function updateBarChart(chart, canvasId, labels, values, color) {
   return chart;
 }
 
+function clearDashboardCharts() {
+  [priceChart, airlineChart, departureChart].forEach((chart) => {
+    if (chart) chart.destroy();
+  });
+  priceChart = null;
+  airlineChart = null;
+  departureChart = null;
+}
+
+function hasDashboardData(data) {
+  return Boolean(
+    data
+    && data.summary
+    && data.summary.waktu_aman_beli
+    && data.summary.waktu_aman_beli.start !== null
+    && data.summary.waktu_aman_beli.end !== null
+    && data.chart
+    && data.chart.tren_harga
+    && data.chart.tren_harga.length
+  );
+}
+
 function readSummary(summary) {
   const urgent = Math.round(Number(summary.harga_dadakan));
   const safe = Math.round(Number(summary.harga_aman));
@@ -200,27 +226,27 @@ function initSimulation() {
       aman: ["Zona aman", "bg-green-100", "text-green-700"],
     };
     const zoneMessages = {
-      dadakan: "Harga biasanya naik tajam di hari-hari terakhir. Beli lebih awal jika bisa.",
-      menengah: "Harga masih wajar, tapi belum di rentang termurah.",
-      aman: "Kamu ada di zona aman pembelian.",
+      dadakan: "Harga biasanya naik tajam di hari-hari terakhir sebelum berangkat.",
+      menengah: "Masih ada waktu. Beli lebih awal biasanya lebih murah.",
+      aman: "Kamu sudah di zona aman untuk membeli.",
     };
-    const zone = zoneStyles[data.zona] || [data.zona, "bg-slate-100", "text-slate-700"];
+    const bestWindow = dashboardBestWindow;
+    const hasBestWindow = bestWindow
+      && bestWindow.start !== null
+      && bestWindow.end !== null;
+    const lowerBound = hasBestWindow
+      ? Math.min(Number(bestWindow.start), Number(bestWindow.end))
+      : Number.POSITIVE_INFINITY;
+    const daysLeft = Number(days.value);
+    const zoneName = daysLeft <= 3 ? "dadakan" : daysLeft >= lowerBound ? "aman" : "menengah";
+    const zone = zoneStyles[zoneName];
     const badge = document.getElementById("simulation-zone");
     badge.textContent = zone[0];
     badge.className = `rounded-full px-3 py-1 text-xs font-bold ${zone[1]} ${zone[2]}`;
     document.getElementById("simulation-price-label").textContent =
-      `Estimasi harga untuk ${airline.value}, ${stops.options[stops.selectedIndex].text}`;
+      `Estimasi harga untuk ${airline.value.replace(/_/g, " ")}, ${stops.options[stops.selectedIndex].text}`;
     document.getElementById("simulation-price").textContent = formatAmount(data.harga_pilihan);
-    document.getElementById("simulation-zone-message").textContent = zoneMessages[data.zona] || "";
-    const bestWindow = dashboardBestWindow;
-    if (bestWindow && bestWindow.start !== null && bestWindow.end !== null) {
-      const smaller = Math.min(Number(bestWindow.start), Number(bestWindow.end));
-      const larger = Math.max(Number(bestWindow.start), Number(bestWindow.end));
-      document.getElementById("simulation-best-window").textContent =
-        `Waktu terbaik beli untuk rute ini: ${smaller}-${larger} hari sebelum berangkat.`;
-    } else {
-      document.getElementById("simulation-best-window").textContent = "";
-    }
+    document.getElementById("simulation-zone-message").textContent = zoneMessages[zoneName];
     result.classList.remove("hidden");
   }
 
@@ -290,6 +316,8 @@ function initLandingDashboard() {
   const error = document.getElementById("dashboard-error");
   const verdict = document.getElementById("dashboard-verdict");
   const cards = document.getElementById("dashboard-cards");
+  const analyticsLink = document.getElementById("full-analytics-link");
+  let requestNumber = 0;
 
   function setLoading(isLoading) {
     loading.classList.toggle("hidden", !isLoading);
@@ -297,8 +325,10 @@ function initLandingDashboard() {
   }
 
   async function load(shouldScroll) {
+    const currentRequest = ++requestNumber;
     results.classList.remove("hidden");
     error.classList.add("hidden");
+    analyticsLink.classList.add("hidden");
     if (shouldScroll) results.scrollIntoView({ behavior: "smooth", block: "start" });
     if (!asal.value || !tujuan.value || !kelas.value) return;
     if (asal.value === tujuan.value) {
@@ -313,19 +343,25 @@ function initLandingDashboard() {
     verdict.classList.add("hidden");
     try {
       const { data, params } = await fetchDashboardData(asal.value, tujuan.value, kelas.value);
+      if (!hasDashboardData(data)) {
+        throw new Error("Data untuk rute dan kelas tersebut belum tersedia.");
+      }
+      if (currentRequest !== requestNumber) return;
       const summary = readSummary(data.summary);
       document.getElementById("harga-dadakan").textContent = formatAmount(summary.urgent);
       document.getElementById("harga-aman").textContent = formatAmount(summary.safe);
       verdict.textContent = `Beli ${summary.smaller} sampai ${summary.larger} hari sebelum berangkat, hemat sekitar INR ${summary.savings.toLocaleString("id-ID")} (${summary.percentage}%)`; //jangan kasih titik
       verdict.classList.remove("hidden");
-      document.getElementById("full-analytics-link").href = `/dashboard?${params.toString()}`;
+      analyticsLink.href = `/dashboard?${params.toString()}`;
+      analyticsLink.classList.remove("hidden");
       cards.classList.remove("hidden");
     } catch (err) {
-      error.textContent = err.message;
+      if (currentRequest !== requestNumber) return;
+      error.textContent = err.message || "Data analitik tidak dapat dimuat.";
       error.classList.remove("hidden");
       cards.classList.add("hidden");
     } finally {
-      setLoading(false);
+      if (currentRequest === requestNumber) setLoading(false);
     }
   }
 
@@ -348,6 +384,10 @@ function initStandaloneDashboard() {
   const loading = document.getElementById("dashboard-loading");
   const error = document.getElementById("dashboard-error");
   const summaryElement = document.getElementById("dashboard-summary");
+  const emptyElement = document.getElementById("dashboard-empty");
+  const priceSection = document.getElementById("dashboard-price-section");
+  const breakdownSection = document.getElementById("dashboard-breakdown-section");
+  let requestNumber = 0;
 
   function setLoading(isLoading) {
     loading.classList.toggle("hidden", !isLoading);
@@ -355,21 +395,36 @@ function initStandaloneDashboard() {
   }
 
   async function load() {
+    const currentRequest = ++requestNumber;
     error.classList.add("hidden");
+    emptyElement.classList.add("hidden");
+    clearDashboardCharts();
+    summaryElement.classList.add("hidden");
+    priceSection.classList.add("hidden");
+    breakdownSection.classList.add("hidden");
     if (!asal.value || !tujuan.value || !kelas.value) {
-      summaryElement.classList.add("hidden");
+      emptyElement.textContent = "Pilih kota asal, tujuan, dan kelas untuk melihat analitik.";
+      emptyElement.classList.remove("hidden");
       return;
     }
     if (asal.value === tujuan.value) {
       error.textContent = "Kota asal dan tujuan harus berbeda.";
       error.classList.remove("hidden");
       summaryElement.classList.add("hidden");
+      emptyElement.textContent = "Kota asal dan tujuan harus berbeda.";
+      emptyElement.classList.remove("hidden");
       return;
     }
 
     setLoading(true);
     try {
       const { data } = await fetchDashboardData(asal.value, tujuan.value, kelas.value);
+      if (!hasDashboardData(data)) {
+        emptyElement.textContent = "Data untuk rute dan kelas tersebut belum tersedia.";
+        emptyElement.classList.remove("hidden");
+        return;
+      }
+      if (currentRequest !== requestNumber) return;
       dashboardBestWindow = data.summary.waktu_aman_beli;
       const summary = readSummary(data.summary);
       document.getElementById("dashboard-harga-dadakan").textContent = formatAmount(summary.urgent);
@@ -392,12 +447,16 @@ function initStandaloneDashboard() {
         "rgba(20, 86, 142, .78)"
       );
       summaryElement.classList.remove("hidden");
+      priceSection.classList.remove("hidden");
+      breakdownSection.classList.remove("hidden");
     } catch (err) {
-      error.textContent = err.message;
+      if (currentRequest !== requestNumber) return;
+      error.textContent = err.message || "Data analitik tidak dapat dimuat.";
       error.classList.remove("hidden");
-      summaryElement.classList.add("hidden");
+      emptyElement.textContent = "Grafik dan kartu tidak dapat dimuat. Silakan coba lagi.";
+      emptyElement.classList.remove("hidden");
     } finally {
-      setLoading(false);
+      if (currentRequest === requestNumber) setLoading(false);
     }
   }
 

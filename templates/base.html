@@ -4,11 +4,82 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}Flight-Smart | Temukan Waktu Terbaik Membeli Tiket{% endblock %}</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/logo-icon.svg') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
+      .site-nav {
+        border-bottom: 1px solid transparent;
+        transition: background-color .25s ease, border-color .25s ease, box-shadow .25s ease, backdrop-filter .25s ease;
+      }
+      .site-nav.nav-home {
+        position: absolute;
+        inset: 0 0 auto;
+        z-index: 40;
+        background-color: transparent;
+      }
+      .site-nav.nav-home.is-scrolled,
+      .site-nav.nav-solid {
+        background-color: #00275A;
+        border-bottom-color: rgba(255, 255, 255, .14);
+        box-shadow: 0 4px 18px rgba(0, 20, 55, .12);
+      }
+      .site-nav.nav-home.is-scrolled {
+        backdrop-filter: blur(10px);
+      }
+      .site-nav.nav-home .nav-content {
+        text-shadow: 0 1px 3px rgba(0, 0, 0, .3);
+      }
+      .site-nav .mobile-menu-panel {
+        background-color: #00275A;
+        border-top: 1px solid rgba(255, 255, 255, .12);
+        text-shadow: none;
+      }
+      :is(a, button, input, select, textarea, summary):focus-visible {
+        outline: 2px solid #F86A00 !important;
+        outline-offset: 2px;
+      }
+      .skip-link {
+        position: fixed;
+        top: .75rem;
+        left: .75rem;
+        z-index: 100;
+        transform: translateY(-200%);
+        border-radius: .5rem;
+        background: #F86A00;
+        color: #fff;
+        padding: .65rem 1rem;
+        font-weight: 700;
+        transition: transform .2s ease;
+      }
+      .skip-link:focus-visible {
+        transform: translateY(0);
+      }
+      .brand-logo-icon {
+        width: auto;
+        height: 32px;
+      }
+      .brand-accent {
+        color: #FF6B00;
+      }
+      h1, h2, h3, .card-title {
+        font-family: "Bricolage Grotesque", "Figtree", ui-sans-serif, sans-serif;
+        font-weight: 600;
+      }
+      h1, h2, h3 {
+        letter-spacing: -.025em;
+      }
+      .footer-logo-icon {
+        width: auto;
+        height: 24px;
+      }
+      @media (max-width: 767px) {
+        .brand-logo-icon {
+          height: 28px;
+        }
+      }
       .hero-flight {
         background-image: linear-gradient(110deg, rgba(0, 39, 90, .98) 15%, rgba(0, 39, 90, .76) 55%, rgba(0, 39, 90, .35)), url("https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1800&q=85");
         background-position: center;
@@ -25,7 +96,8 @@
               orange: "#F86A00"
             },
             fontFamily: {
-              sans: ["Poppins", "ui-sans-serif", "system-ui", "sans-serif"]
+              sans: ["Figtree", "ui-sans-serif", "system-ui", "sans-serif"],
+              display: ["Bricolage Grotesque", "Figtree", "ui-sans-serif", "sans-serif"]
             }
           }
         }
@@ -33,43 +105,54 @@
     </script>
   </head>
   <body class="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
-    <nav class="relative z-30 bg-navy text-white">
+    <a class="skip-link" href="#konten">Lewati ke konten</a>
+    <nav class="site-nav {% if request.path == '/' %}nav-home{% else %}nav-solid{% endif %} text-white">
       <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="flex h-[72px] items-center justify-between">
-          <a href="{{ url_for('index') }}" class="flex items-center gap-2 text-xl font-extrabold tracking-tight"><span class="flex h-9 w-9 items-center justify-center rounded-xl bg-orange text-lg">✈</span>Flight<span class="text-orange">-Smart</span></a>
-          <button id="menu-button" type="button" class="rounded-lg p-2 hover:bg-white/10 md:hidden" aria-label="Buka menu" aria-expanded="false"><span class="text-2xl">☰</span></button>
+        <div class="nav-content flex h-[72px] items-center justify-between">
+          <a href="{{ url_for('index') }}" aria-label="Flight-Smart, ke beranda" class="flex items-center gap-2 font-sans text-xl font-semibold tracking-tight"><img src="{{ url_for('static', filename='img/logo-icon-light.svg') }}" alt="" height="32" class="brand-logo-icon"><span>Flight-<span class="brand-accent">Smart</span></span></a>
+          <button id="menu-button" type="button" class="rounded-lg p-2 hover:bg-white/10 md:hidden" aria-label="Buka menu" aria-expanded="false" aria-controls="mobile-menu"><span class="text-2xl" aria-hidden="true">☰</span></button>
           <div id="menu" class="hidden items-center gap-8 text-sm font-medium md:flex">
             <a href="{{ url_for('index') }}" class="{% if request.path == '/' %}text-orange underline decoration-1 underline-offset-8{% else %}text-white transition hover:text-orange{% endif %}">Beranda</a>
             <a href="/#fitur" class="text-white transition hover:text-orange">Fitur</a>
             <a href="/#faq" class="text-white transition hover:text-orange">FAQ</a>
-            <a href="{{ url_for('chat') }}" class="rounded-full border border-white/40 px-5 py-2 text-white transition hover:border-orange hover:text-orange {% if request.path == '/chat' %}border-orange text-orange underline decoration-1 underline-offset-4{% endif %}">Flight-Bot</a>
+          <a href="{{ url_for('chat') }}" class="rounded-full border px-5 py-2 transition {% if request.path == '/chat' %}border-orange text-orange underline decoration-1 underline-offset-4{% else %}border-white/40 text-white hover:border-orange hover:text-orange{% endif %}">Flight-Bot</a>
           </div>
         </div>
-        <div id="mobile-menu" class="hidden space-y-3 pb-5 text-sm font-medium md:hidden">
+        <div id="mobile-menu" class="mobile-menu-panel hidden space-y-3 pb-5 text-sm font-medium md:hidden">
           <a href="{{ url_for('index') }}" class="block {% if request.path == '/' %}text-orange underline decoration-1 underline-offset-4{% else %}text-white hover:text-orange{% endif %}">Beranda</a>
           <a href="/#fitur" class="block text-white hover:text-orange">Fitur</a>
           <a href="/#faq" class="block text-white hover:text-orange">FAQ</a>
-          <a href="{{ url_for('chat') }}" class="block text-white hover:text-orange {% if request.path == '/chat' %}text-orange underline decoration-1 underline-offset-4{% endif %}">Flight-Bot</a>
+          <a href="{{ url_for('chat') }}" class="block {% if request.path == '/chat' %}text-orange underline decoration-1 underline-offset-4{% else %}text-white hover:text-orange{% endif %}">Flight-Bot</a>
         </div>
       </div>
     </nav>
 
-    <main class="flex-1">
+    <main id="konten" class="flex-1">
       {% block content %}{% endblock %}
     </main>
 
-    <footer class="bg-navy text-slate-300">
-      <div class="mx-auto flex max-w-7xl flex-col items-center gap-4 px-4 py-8 text-center text-sm sm:px-6 md:flex-row md:items-center md:justify-between md:text-left lg:px-8">
-        <a href="{{ url_for('index') }}" class="text-lg font-extrabold text-white">Flight<span class="text-orange">-Smart</span></a>
-        <p>&copy; 2026 Flight-Smart. Data penerbangan domestik India, harga dalam INR.</p>
-        <div class="flex flex-wrap justify-center gap-4"><a href="{{ url_for('index') }}" class="hover:text-orange">Beranda</a><a href="{{ url_for('chat') }}" class="hover:text-orange">Flight-Bot</a></div>
+    <footer class="border-t border-slate-200 bg-[#F4F6FA] text-slate-700">
+      <div class="mx-auto flex max-w-7xl flex-col items-center gap-3 px-4 py-5 text-center text-sm sm:px-6 md:flex-row md:justify-between md:text-left lg:px-8">
+        <a href="{{ url_for('index') }}" aria-label="Flight-Smart, ke beranda" class="flex items-center gap-2 font-sans text-base font-semibold tracking-tight text-navy"><img src="{{ url_for('static', filename='img/logo-icon.svg') }}" alt="" height="24" class="footer-logo-icon"><span>Flight-<span class="brand-accent">Smart</span></span></a>
+        <p class="max-w-full font-normal">&copy; 2026 Flight-Smart. Data penerbangan domestik India, harga dalam INR.</p>
       </div>
     </footer>
 
     <script>
+      const siteNav = document.querySelector(".site-nav");
+      function updateNavOnScroll() {
+        if (siteNav && siteNav.classList.contains("nav-home")) {
+          siteNav.classList.toggle("is-scrolled", window.scrollY > 40);
+        }
+      }
+      updateNavOnScroll();
+      window.addEventListener("scroll", updateNavOnScroll, { passive: true });
+
       document.getElementById("menu-button").addEventListener("click", function () {
-        document.getElementById("mobile-menu").classList.toggle("hidden");
-        this.setAttribute("aria-expanded", this.getAttribute("aria-expanded") !== "true");
+        const isOpen = this.getAttribute("aria-expanded") === "true";
+        document.getElementById("mobile-menu").classList.toggle("hidden", isOpen);
+        this.setAttribute("aria-expanded", String(!isOpen));
+        this.setAttribute("aria-label", isOpen ? "Buka menu" : "Tutup menu");
       });
     </script>
   </body>

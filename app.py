@@ -18,6 +18,11 @@ data_manager = dm
 chatbot_engine = ChatbotEngine(dm)
 
 
+@app.errorhandler(404)
+def page_not_found(error):
+    return render_template("404.html"), 404
+
+
 def get_session_id():
     if "session_id" not in session:
         session["session_id"] = str(uuid4())
@@ -136,6 +141,22 @@ def simulate():
             return jsonify({
                 "error": f"Nilai {request_field} '{value}' tidak ditemukan di dataset."
             }), 400
+
+    route = dm.data[
+        (dm.data["source_city"] == payload["asal"])
+        & (dm.data["destination_city"] == payload["tujuan"])
+        & (dm.data["class"] == payload["kelas"])
+    ]
+    matching = route[
+        (route["airline"] == payload["airline"])
+        & (route["stops"] == payload["stops"])
+    ]
+    if route.empty:
+        return jsonify({"error": "Data untuk rute dan kelas tersebut tidak tersedia."}), 400
+    if matching.empty:
+        return jsonify({
+            "error": "Kombinasi maskapai dan transit tersebut tidak tersedia untuk rute ini."
+        }), 400
 
     result = dm.simulate_safe_booking(
         payload["asal"],
