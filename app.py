@@ -1,10 +1,12 @@
 from flask import Flask, jsonify, render_template, request
 import pandas as pd
 
+from core.database import init_db
 from core.data_manager import FlightDataManager
 
 
 app = Flask(__name__)
+init_db()
 dm = FlightDataManager("data/Clean_Dataset.csv")
 data_manager = dm
 
