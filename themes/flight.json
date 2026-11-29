@@ -1,0 +1,164 @@
+{
+  "intents": [
+    {
+      "tag": "salam",
+      "patterns": [
+        "Halo",
+        "Hai",
+        "Hi bot",
+        "Pagi",
+        "Selamat siang",
+        "Halo, bisa bantu?",
+        "Permisi, Flight-Smart"
+      ],
+      "responses": [
+        "Halo! Saya Flight-Smart. Ada yang ingin kamu tanyakan tentang penerbangan?",
+        "Hai! Mau cari waktu aman membeli tiket atau bertanya soal penerbangan?"
+      ]
+    },
+    {
+      "tag": "terima_kasih",
+      "patterns": [
+        "Terima kasih",
+        "Makasih",
+        "Thanks",
+        "Makasih ya",
+        "Terima kasih banyak",
+        "Oke, terima kasih",
+        "Sip, thanks"
+      ],
+      "responses": [
+        "Sama-sama! Semoga perjalananmu lancar.",
+        "Dengan senang hati."
+      ]
+    },
+    {
+      "tag": "tentang_bot",
+      "patterns": [
+        "Kamu itu siapa?",
+        "Flight-Smart itu apa?",
+        "Bot ini bisa apa?",
+        "Jelaskan tentang Flight-Smart",
+        "Kamu menganalisis data apa?",
+        "Bisa bantu soal harga tiket?",
+        "Ini chatbot untuk apa?"
+      ],
+      "responses": [
+        "Flight-Smart menganalisis data penerbangan domestik India untuk membantu memperkirakan waktu pembelian tiket. Harga ditampilkan dalam INR.",
+        "Saya adalah asisten Flight-Smart yang membantu membaca pola harga penerbangan domestik India."
+      ]
+    },
+    {
+      "tag": "bagasi_kabin",
+      "patterns": [
+        "Berapa batas bagasi kabin?",
+        "Bagasi kabin maksimal berapa kilo?",
+        "Tas kabin boleh dibawa berapa kg?",
+        "Boleh bawa koper ke kabin?",
+        "Aturan cabin baggage bagaimana?",
+        "Bagasi tangan itu batasnya berapa?",
+        "Kabin boleh bawa tas besar nggak?"
+      ],
+      "responses": [
+        "Secara umum, bagasi kabin dibatasi ukuran dan berat tertentu, sering kali sekitar 7 kg. Aturan tiap maskapai bisa berbeda, jadi cek ketentuan maskapai sebelum berangkat.",
+        "Kamu biasanya boleh membawa satu tas kabin sesuai batas ukuran dan berat maskapai. Aturan tiap maskapai bisa berbeda."
+      ]
+    },
+    {
+      "tag": "bagasi_tercatat",
+      "patterns": [
+        "Bagasi tercatat gratis berapa kilo?",
+        "Berapa jatah bagasi check-in?",
+        "Bagasi masuk pesawat maksimal berapa?",
+        "Apakah bagasi tercatat sudah termasuk tiket?",
+        "Batas koper di bagasi berapa kilo?",
+        "Bagasi check-in itu aturannya apa?",
+        "Kalau mau tambah bagasi bagaimana?"
+      ],
+      "responses": [
+        "Jatah bagasi tercatat bergantung pada maskapai, rute, dan jenis tiket. Aturan tiap maskapai bisa berbeda, jadi cek detail pemesanan atau situs maskapai.",
+        "Bagasi tercatat bisa gratis atau berbayar sesuai kelas tiket dan maskapai. Pastikan mengecek batas berat sebelum ke bandara."
+      ]
+    },
+    {
+      "tag": "batas_checkin",
+      "patterns": [
+        "Check-in paling lambat kapan?",
+        "Batas waktu check-in berapa jam sebelum terbang?",
+        "Kalau telat check-in gimana?",
+        "Check in online tutup jam berapa?",
+        "Kapan harus sudah di bandara?",
+        "Batas check-in penerbangan itu kapan?",
+        "Masih bisa check-in kalau sudah dekat jadwal berangkat?"
+      ],
+      "responses": [
+        "Batas check-in berbeda menurut maskapai, bandara, dan penerbangan. Cek waktu yang tercantum di tiket atau situs maskapai karena aturan tiap maskapai bisa berbeda.",
+        "Sebaiknya check-in lebih awal dan tiba di bandara sesuai anjuran maskapai. Batas check-in tiap maskapai bisa berbeda."
+      ]
+    },
+    {
+      "tag": "reschedule_refund",
+      "patterns": [
+        "Tiket bisa di-reschedule?",
+        "Bagaimana cara ubah jadwal penerbangan?",
+        "Tiket pesawat bisa refund nggak?",
+        "Bisa batalin tiket dan minta uang kembali?",
+        "Kalau mau ganti tanggal penerbangan bagaimana?",
+        "Ada biaya reschedule atau refund?",
+        "Syarat pengembalian tiket apa?"
+      ],
+      "responses": [
+        "Reschedule dan refund bergantung pada aturan tarif serta maskapai. Cek syarat tiket atau hubungi tempat pembelian karena biaya dan ketentuannya bisa berbeda.",
+        "Sebagian tiket dapat diubah atau dibatalkan dengan biaya tertentu, sementara tiket lain mungkin tidak bisa refund. Periksa kebijakan maskapai."
+      ]
+    },
+    {
+      "tag": "tips_tiket_murah",
+      "patterns": [
+        "Gimana cara dapat tiket murah?",
+        "Tips beli tiket pesawat murah dong",
+        "Kapan sebaiknya beli tiket biar hemat?",
+        "Ada cara menghemat harga tiket?",
+        "Beli tiket murah itu kapan?",
+        "Tips cari penerbangan murah",
+        "Biar tiket nggak mahal gimana?"
+      ],
+      "responses": [
+        "Bandingkan beberapa rute dan maskapai, lalu gunakan simulasi Flight-Smart untuk melihat waktu pembelian yang lebih hemat. {ringkasan_hemat}",
+        "Coba fleksibel dengan tanggal, bandingkan maskapai, dan hindari membeli terlalu dekat dengan keberangkatan. {ringkasan_hemat}"
+      ]
+    },
+    {
+      "tag": "waktu_aman_umum",
+      "patterns": [
+        "Kenapa harga tiket makin mahal mendekati berangkat?",
+        "Mengapa harga pesawat naik kalau beli mepet?",
+        "Kenapa tiket lebih mahal di hari terakhir?",
+        "Apa alasan harga tiket berubah-ubah?",
+        "Harga tiket naik menjelang terbang karena apa?",
+        "Lebih baik beli tiket dari jauh hari kenapa?",
+        "Jelaskan waktu aman beli tiket"
+      ],
+      "responses": [
+        "Menjelang keberangkatan, kursi yang tersisa biasanya lebih sedikit sementara permintaan dapat meningkat. Karena itu, harga sering naik saat pembelian dilakukan terlalu dekat dengan hari berangkat.",
+        "Harga dipengaruhi permintaan, ketersediaan kursi, musim, dan kebijakan maskapai. Membeli lebih awal sering memberi lebih banyak pilihan dan peluang harga yang lebih baik."
+      ]
+    },
+    {
+      "tag": "fallback",
+      "patterns": [
+        "Bisa bantu saya?",
+        "Saya mau tanya soal penerbangan",
+        "Ada informasi tiket?",
+        "Tolong carikan jawaban",
+        "Aku bingung pilih waktu beli",
+        "Bisa jelaskan lebih lanjut?",
+        "Apa yang bisa saya tanyakan?"
+      ],
+      "responses": [
+        "Saya bisa membantu soal rute, waktu pembelian, dan pola harga tiket. Contohnya: \"Kapan waktu aman beli tiket Delhi ke Mumbai?\"",
+        "Coba tanyakan rute tertentu, misalnya \"Kapan waktu aman beli tiket Delhi ke Mumbai?\""
+      ]
+    }
+  ]
+}
