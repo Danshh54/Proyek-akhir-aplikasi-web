@@ -44,6 +44,8 @@ def dashboard():
         source_cities=sorted(dm.data["source_city"].unique()),
         destination_cities=sorted(dm.data["destination_city"].unique()),
         classes=sorted(dm.data["class"].unique()),
+        airlines=sorted(dm.data["airline"].unique()),
+        stops=sorted(dm.data["stops"].unique()),
         selected_asal=selected_asal,
         selected_tujuan=selected_tujuan,
         selected_kelas=selected_kelas,

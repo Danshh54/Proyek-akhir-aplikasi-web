@@ -5,6 +5,7 @@ function formatAmount(value) {
 let priceChart;
 let airlineChart;
 let departureChart;
+let dashboardBestWindow;
 
 const bestWindowPlugin = {
   id: "bestWindow",
@@ -152,6 +153,131 @@ async function fetchDashboardData(asal, tujuan, kelas) {
   return { data, params };
 }
 
+function initSimulation() {
+  const section = document.getElementById("simulasi");
+  const form = document.getElementById("dashboard-filters");
+  if (!section || !form) return;
+
+  const asal = document.getElementById("dashboard-asal");
+  const tujuan = document.getElementById("dashboard-tujuan");
+  const kelas = document.getElementById("dashboard-kelas");
+  const airline = document.getElementById("simulation-airline");
+  const stops = document.getElementById("simulation-stops");
+  const days = document.getElementById("simulation-days");
+  const daysLabel = document.getElementById("simulation-days-label");
+  const routeSummary = document.getElementById("simulation-route-summary");
+  const loading = document.getElementById("simulation-loading");
+  const error = document.getElementById("simulation-error");
+  const result = document.getElementById("simulation-result");
+  let timer;
+  let requestNumber = 0;
+
+  function updateRouteSummary() {
+    routeSummary.textContent = asal.value && tujuan.value && kelas.value
+      ? `${asal.value} → ${tujuan.value} · ${kelas.value}`
+      : "Pilih rute dan kelas di atas untuk memulai simulasi";
+  }
+
+  function updateDaysLabel() {
+    daysLabel.textContent = `${days.value} hari sebelum berangkat`;
+  }
+
+  function setLoading(isLoading) {
+    loading.classList.toggle("hidden", !isLoading);
+    result.classList.toggle("opacity-50", isLoading);
+  }
+
+  function showError(message) {
+    error.textContent = message;
+    error.classList.remove("hidden");
+    result.classList.add("hidden");
+  }
+
+  function showResult(data) {
+    const zoneStyles = {
+      dadakan: ["Dadakan", "bg-red-100", "text-red-700"],
+      menengah: ["Menengah", "bg-yellow-100", "text-yellow-700"],
+      aman: ["Zona aman", "bg-green-100", "text-green-700"],
+    };
+    const zoneMessages = {
+      dadakan: "Harga biasanya naik tajam di hari-hari terakhir. Beli lebih awal jika bisa.",
+      menengah: "Harga masih wajar, tapi belum di rentang termurah.",
+      aman: "Kamu ada di zona aman pembelian.",
+    };
+    const zone = zoneStyles[data.zona] || [data.zona, "bg-slate-100", "text-slate-700"];
+    const badge = document.getElementById("simulation-zone");
+    badge.textContent = zone[0];
+    badge.className = `rounded-full px-3 py-1 text-xs font-bold ${zone[1]} ${zone[2]}`;
+    document.getElementById("simulation-price-label").textContent =
+      `Estimasi harga untuk ${airline.value}, ${stops.options[stops.selectedIndex].text}`;
+    document.getElementById("simulation-price").textContent = formatAmount(data.harga_pilihan);
+    document.getElementById("simulation-zone-message").textContent = zoneMessages[data.zona] || "";
+    const bestWindow = dashboardBestWindow;
+    if (bestWindow && bestWindow.start !== null && bestWindow.end !== null) {
+      const smaller = Math.min(Number(bestWindow.start), Number(bestWindow.end));
+      const larger = Math.max(Number(bestWindow.start), Number(bestWindow.end));
+      document.getElementById("simulation-best-window").textContent =
+        `Waktu terbaik beli untuk rute ini: ${smaller}-${larger} hari sebelum berangkat.`;
+    } else {
+      document.getElementById("simulation-best-window").textContent = "";
+    }
+    result.classList.remove("hidden");
+  }
+
+  async function load() {
+    const currentRequest = ++requestNumber;
+    updateRouteSummary();
+    error.classList.add("hidden");
+    if (!asal.value || !tujuan.value || !kelas.value) {
+      result.classList.add("hidden");
+      setLoading(false);
+      return;
+    }
+    if (asal.value === tujuan.value) {
+      showError("Kota asal dan tujuan harus berbeda.");
+      setLoading(false);
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const response = await fetch("/api/simulate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          asal: asal.value,
+          tujuan: tujuan.value,
+          airline: airline.value,
+          kelas: kelas.value,
+          stops: stops.value,
+          days_left: Number(days.value),
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Simulasi tidak dapat dimuat.");
+      const dashboardData = await fetchDashboardData(asal.value, tujuan.value, kelas.value);
+      dashboardBestWindow = dashboardData.data.summary.waktu_aman_beli;
+      if (currentRequest === requestNumber) showResult(data);
+    } catch (err) {
+      if (currentRequest === requestNumber) showError(err.message || "Simulasi tidak dapat dimuat.");
+    } finally {
+      if (currentRequest === requestNumber) setLoading(false);
+    }
+  }
+
+  function scheduleLoad() {
+    clearTimeout(timer);
+    timer = setTimeout(load, 300);
+  }
+
+  [airline, stops].forEach((select) => select.addEventListener("change", load));
+  [asal, tujuan, kelas].forEach((select) => select.addEventListener("change", load));
+  days.addEventListener("input", () => { updateDaysLabel(); scheduleLoad(); });
+  updateRouteSummary();
+  updateDaysLabel();
+  load();
+}
+
 function initLandingDashboard() {
   const form = document.getElementById("route-search");
   if (!form) return;
@@ -244,6 +370,7 @@ function initStandaloneDashboard() {
     setLoading(true);
     try {
       const { data } = await fetchDashboardData(asal.value, tujuan.value, kelas.value);
+      dashboardBestWindow = data.summary.waktu_aman_beli;
       const summary = readSummary(data.summary);
       document.getElementById("dashboard-harga-dadakan").textContent = formatAmount(summary.urgent);
       document.getElementById("dashboard-harga-aman").textContent = formatAmount(summary.safe);
@@ -281,4 +408,5 @@ function initStandaloneDashboard() {
 document.addEventListener("DOMContentLoaded", function () {
   initLandingDashboard();
   initStandaloneDashboard();
+  initSimulation();
 });
