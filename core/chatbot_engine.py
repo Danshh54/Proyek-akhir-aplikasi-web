@@ -159,11 +159,9 @@ class ChatbotEngine:
         class_note = "" if entities["kelas_disebut"] else " (kelas Economy; sebut 'bisnis' untuk kelas Business)"
         percentage_text = f"{float(percentage):.1f}".replace(".", ",")
         reply = (
-            f"Waktu terbaik beli untuk rute {asal} ke {tujuan} untuk kelas {kelas} adalah {smaller}-{larger} hari sebelum berangkat. "
-            f"Harga rata-rata di rentang itu sekitar INR {self._number(safe_price)}, "
-            f"sedangkan jika beli mepet (1-3 hari sebelum berangkat) sekitar INR {self._number(urgent_price)}. "
-            f"Kamu bisa hemat sekitar INR {self._number(saved)} atau {percentage_text} persen "
-            f"dengan memilih waktu lebih awal{class_note}. "
+            f"Untuk rute {asal} ke {tujuan}, kamu bisa hemat INR {self._number(saved)} ({percentage_text}%) "
+            f"jika membeli tiket kelas {kelas} 15-35 hari sebelum berangkat dibanding beli mepet 1-3 hari sebelum berangkat{class_note}. "
+            f"Dalam zona itu, harga paling rendah ada di sekitar {smaller}-{larger} hari sebelum berangkat. "
             "(data penerbangan domestik India, harga dalam INR)"
         )
         return self._dataframe_reply(reply, 0.9)

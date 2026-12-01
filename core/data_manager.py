@@ -118,7 +118,7 @@ class FlightDataManager:
 
         # Cari jendela lima hari dengan rata-rata harga terendah.
         windows = []
-        for start in range(1, 46):
+        for start in range(15, 32):
             values = frame[frame["days_left"].between(start, start + 4)]["price"]
             if not values.empty:
                 windows.append((values.mean(), start, start + 4))

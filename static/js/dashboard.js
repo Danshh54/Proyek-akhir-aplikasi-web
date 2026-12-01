@@ -350,7 +350,7 @@ function initLandingDashboard() {
       const summary = readSummary(data.summary);
       document.getElementById("harga-dadakan").textContent = formatAmount(summary.urgent);
       document.getElementById("harga-aman").textContent = formatAmount(summary.safe);
-      verdict.textContent = `Beli ${summary.smaller} sampai ${summary.larger} hari sebelum berangkat, hemat sekitar INR ${summary.savings.toLocaleString("id-ID")} (${summary.percentage}%)`; //jangan kasih titik
+      verdict.textContent = `Beli 15 sampai 35 hari sebelum berangkat, hemat sekitar INR ${summary.savings.toLocaleString("id-ID")} (${summary.percentage}%).`;
       verdict.classList.remove("hidden");
       analyticsLink.href = `/dashboard?${params.toString()}`;
       analyticsLink.classList.remove("hidden");
